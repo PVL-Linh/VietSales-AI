@@ -1,0 +1,1283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_version": "1.0.0",
+  "contract_name": "vietsales-ai-tool-gateway-v1",
+  "runtime": {
+    "default_timeout_ms": 2000,
+    "max_calls_per_run": 5,
+    "auth_header": "Authorization: Bearer <short_lived_run_token>",
+    "context_derivation": "Go Tool Gateway derives tenant_id, conversation_id, customer_id, and agent_run_id strictly from the signed short-lived run_token. LLMs MUST NEVER supply tenant_id, user_id, or conversation_id in tool arguments.",
+    "forbidden_llm_input_fields": [
+      "tenant_id",
+      "user_id",
+      "conversation_id"
+    ]
+  },
+  "tools": [
+    {
+      "name": "search_products",
+      "kind": "read",
+      "description": "Search active furniture product variants using Vietnamese fuzzy matching, room/style/material filters, millimeter dimension bounds, and integer VND budget ceiling. Returns at most 5 variants.",
+      "timeout_ms": 2000,
+      "max_calls_per_run": 5,
+      "idempotency_required": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Free-text product query in Vietnamese or English."
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "room_type": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "style": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "material": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "width_mm_min": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "width_mm_max": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height_mm_min": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height_mm_max": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "depth_mm_min": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "depth_mm_max": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "budget_min": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Minimum price filter in integer VND."
+          },
+          "budget_max": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Maximum price filter in integer VND."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "default": 5
+          }
+        }
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "total_matched",
+          "variants"
+        ],
+        "properties": {
+          "total_matched": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "variants": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "product_id",
+                "variant_id",
+                "sku",
+                "product_name",
+                "width_mm",
+                "height_mm",
+                "depth_mm",
+                "price_vnd",
+                "currency",
+                "total_stock",
+                "in_stock"
+              ],
+              "properties": {
+                "product_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "variant_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "product_name": {
+                  "type": "string"
+                },
+                "category_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "room_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "style": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "material": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "color": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "width_mm": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "height_mm": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "depth_mm": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "price_vnd": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "currency": {
+                  "type": "string",
+                  "const": "VND"
+                },
+                "total_stock": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "in_stock": {
+                  "type": "boolean"
+                },
+                "thumbnail_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri"
+                }
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "description": "Search living room L-shaped sofas fitting within 3000mm width and 45M VND budget",
+          "input": {
+            "query": "sofa góc chữ L da bò",
+            "room_type": "living_room",
+            "width_mm_max": 3000,
+            "budget_max": 45000000,
+            "limit": 5
+          },
+          "output": {
+            "total_matched": 1,
+            "variants": [
+              {
+                "product_id": "2b1d6f80-1122-4a9b-8f11-000000000010",
+                "variant_id": "3b1d6f80-1122-4a9b-8f11-000000000101",
+                "sku": "SOFA-OSLO-L-280-COG",
+                "product_name": "Sofa góc chữ L Oslo Da Bò Ý",
+                "category_name": "Sofa phòng khách",
+                "room_type": "living_room",
+                "style": "Scandinavian Modern",
+                "material": "Da bò Ý cao cấp",
+                "color": "Nâu Cognac",
+                "width_mm": 2800,
+                "height_mm": 850,
+                "depth_mm": 1750,
+                "price_vnd": 38500000,
+                "currency": "VND",
+                "total_stock": 7,
+                "in_stock": true,
+                "thumbnail_url": "https://cdn.vietsales.ai/tenants/oslo/sofa-oslo-l-280-main.webp"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_product_detail",
+      "kind": "read",
+      "description": "Fetch canonical product specifications, description, images, and active variants by product_id, variant_id, or SKU.",
+      "timeout_ms": 2000,
+      "max_calls_per_run": 5,
+      "idempotency_required": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id",
+          "name",
+          "status",
+          "images",
+          "variants"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "style": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "room_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive",
+              "discontinued"
+            ]
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "variant_id",
+                "sku",
+                "width_mm",
+                "height_mm",
+                "depth_mm",
+                "price_vnd",
+                "total_stock"
+              ],
+              "properties": {
+                "variant_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "material": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "color": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "width_mm": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "height_mm": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "depth_mm": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "price_vnd": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "total_stock": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "description": "Retrieve full specifications for Nordic 6-Seater Oak Dining Table",
+          "input": {
+            "sku": "TABLE-NORDIC-OAK-180"
+          },
+          "output": {
+            "product_id": "2b1d6f80-1122-4a9b-8f11-000000000011",
+            "name": "Bàn ăn 6 ghế Nordic Gỗ Sồi Tự Nhiên",
+            "category_name": "Bàn ăn",
+            "style": "Nordic Minimalist",
+            "room_type": "dining_room",
+            "description": "Bàn ăn 6 chỗ mặt gỗ sồi Mỹ nguyên khối dày 40mm, bo cạnh an toàn.",
+            "status": "active",
+            "images": [
+              "https://cdn.vietsales.ai/tenants/oslo/table-nordic-oak-180.webp"
+            ],
+            "variants": [
+              {
+                "variant_id": "3b1d6f80-1122-4a9b-8f11-000000000102",
+                "sku": "TABLE-NORDIC-OAK-180",
+                "material": "Gỗ sồi Mỹ tự nhiên",
+                "color": "Sồi sáng tự nhiên",
+                "width_mm": 1800,
+                "height_mm": 750,
+                "depth_mm": 900,
+                "price_vnd": 18900000,
+                "total_stock": 12
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_product_price",
+      "kind": "read",
+      "description": "Fetch authoritative active prices in integer VND from product_prices for up to 5 variants. Used by verifier.go to enforce 100% price accuracy.",
+      "timeout_ms": 2000,
+      "max_calls_per_run": 5,
+      "idempotency_required": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variant_ids"
+        ],
+        "properties": {
+          "variant_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prices"
+        ],
+        "properties": {
+          "prices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "variant_id",
+                "product_id",
+                "sku",
+                "price_vnd",
+                "currency",
+                "valid_from",
+                "valid_to"
+              ],
+              "properties": {
+                "variant_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "product_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "price_vnd": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "currency": {
+                  "type": "string",
+                  "const": "VND"
+                },
+                "valid_from": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "valid_to": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "description": "Fetch verified active VND prices for Oslo L-Shaped Sofa and Nordic Oak Dining Table",
+          "input": {
+            "variant_ids": [
+              "3b1d6f80-1122-4a9b-8f11-000000000101",
+              "3b1d6f80-1122-4a9b-8f11-000000000102"
+            ]
+          },
+          "output": {
+            "prices": [
+              {
+                "variant_id": "3b1d6f80-1122-4a9b-8f11-000000000101",
+                "product_id": "2b1d6f80-1122-4a9b-8f11-000000000010",
+                "sku": "SOFA-OSLO-L-280-COG",
+                "price_vnd": 38500000,
+                "currency": "VND",
+                "valid_from": "2026-01-01T00:00:00Z",
+                "valid_to": null
+              },
+              {
+                "variant_id": "3b1d6f80-1122-4a9b-8f11-000000000102",
+                "product_id": "2b1d6f80-1122-4a9b-8f11-000000000011",
+                "sku": "TABLE-NORDIC-OAK-180",
+                "price_vnd": 18900000,
+                "currency": "VND",
+                "valid_from": "2026-01-01T00:00:00Z",
+                "valid_to": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "check_inventory",
+      "kind": "read",
+      "description": "Check real-time stock quantities across active warehouses for up to 5 product variants. Used by verifier.go to enforce 100% inventory accuracy.",
+      "timeout_ms": 2000,
+      "max_calls_per_run": 5,
+      "idempotency_required": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variant_ids"
+        ],
+        "properties": {
+          "variant_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "warehouse_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "variant_id",
+                "sku",
+                "total_quantity",
+                "in_stock",
+                "warehouses"
+              ],
+              "properties": {
+                "variant_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "total_quantity": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "in_stock": {
+                  "type": "boolean"
+                },
+                "warehouses": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "warehouse_id",
+                      "code",
+                      "name",
+                      "quantity"
+                    ],
+                    "properties": {
+                      "warehouse_id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "description": "Check stock across Ho Chi Minh City and Hanoi warehouses for Oslo L-Shaped Sofa",
+          "input": {
+            "variant_ids": [
+              "3b1d6f80-1122-4a9b-8f11-000000000101"
+            ]
+          },
+          "output": {
+            "items": [
+              {
+                "variant_id": "3b1d6f80-1122-4a9b-8f11-000000000101",
+                "sku": "SOFA-OSLO-L-280-COG",
+                "total_quantity": 7,
+                "in_stock": true,
+                "warehouses": [
+                  {
+                    "warehouse_id": "4c1d6f80-1122-4a9b-8f11-000000000201",
+                    "code": "WH-HCM-01",
+                    "name": "Showroom & Kho Thủ Đức",
+                    "quantity": 5
+                  },
+                  {
+                    "warehouse_id": "4c1d6f80-1122-4a9b-8f11-000000000202",
+                    "code": "WH-HN-01",
+                    "name": "Kho Long Biên",
+                    "quantity": 2
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "search_knowledge",
+      "kind": "read",
+      "description": "Semantic search over tenant-scoped Qdrant chunks strictly filtered to status='approved' and non-deleted knowledge_documents (warranty, delivery, care guide, showroom policy).",
+      "timeout_ms": 2000,
+      "max_calls_per_run": 5,
+      "idempotency_required": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 300
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "top_k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "default": 5
+          }
+        }
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chunks"
+        ],
+        "properties": {
+          "chunks": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "document_id",
+                "title",
+                "version",
+                "chunk_index",
+                "score",
+                "content"
+              ],
+              "properties": {
+                "document_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "chunk_index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "content": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "description": "Search approved warranty policy for leather sofa frame and upholstery coverage",
+          "input": {
+            "query": "chính sách bảo hành khung gỗ và da bò sofa bao lâu",
+            "category": "warranty",
+            "top_k": 3
+          },
+          "output": {
+            "chunks": [
+              {
+                "document_id": "8a1d6f80-1122-4a9b-8f11-000000000601",
+                "title": "Chính sách bảo hành & vận chuyển nội thất 2026",
+                "category": "warranty",
+                "version": 2,
+                "chunk_index": 3,
+                "score": 0.93,
+                "content": "Khung gỗ tự nhiên được bảo hành kết cấu 5 năm; bề mặt da bò Ý và đệm mút bảo hành 24 tháng. Miễn phí vận chuyển lắp đặt nội thành TP.HCM và Hà Nội cho đơn từ 15.000.000 VND."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_lead",
+      "kind": "write",
+      "description": "Create a qualified sales lead for the current conversation's customer. MANDATORY GUARDRAIL (Vietnam PDPL 91/2025/QH15): Go Tool Gateway MUST reject execution with error_code='CONSENT_REQUIRED' if customers.consent_at IS NULL.",
+      "timeout_ms": 2000,
+      "max_calls_per_run": 5,
+      "idempotency_required": true,
+      "requires_customer_consent": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "idempotency_key",
+          "interest"
+        ],
+        "properties": {
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "customer_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 150
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 32
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "email"
+          },
+          "interest": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 500
+          },
+          "budget": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Estimated budget in integer VND."
+          },
+          "timeline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "score_reason": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "lead_id",
+              "customer_id",
+              "lead_status",
+              "score",
+              "score_reason",
+              "created_at"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "created",
+                  "idempotent_replay"
+                ]
+              },
+              "lead_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "customer_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "lead_status": {
+                "type": "string",
+                "enum": [
+                  "new",
+                  "consulting",
+                  "showroom_visit"
+                ]
+              },
+              "score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "score_reason": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "error_code",
+              "message"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "rejected"
+              },
+              "error_code": {
+                "type": "string",
+                "const": "CONSENT_REQUIRED"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "examples": [
+        {
+          "description": "Create qualified lead after customer accepted PDPL consent",
+          "input": {
+            "idempotency_key": "run_01JXYZ_create_lead_1",
+            "customer_name": "Trần Lan Anh",
+            "phone": "0909123456",
+            "interest": "Sofa góc chữ L Oslo Da Bò Ý 2m8 màu Nâu Cognac",
+            "budget": 40000000,
+            "timeline": "Cuối tuần này xem showroom Thủ Đức",
+            "score": 85,
+            "score_reason": [
+              "Ngân sách 40tr khớp giá sản phẩm 38.5tr (+30)",
+              "Đã xác nhận kích thước phòng khách (+25)",
+              "Có kế hoạch ghé showroom cuối tuần (+30)"
+            ]
+          },
+          "output": {
+            "status": "created",
+            "lead_id": "9a1d6f80-1122-4a9b-8f11-000000000701",
+            "customer_id": "5d1d6f80-1122-4a9b-8f11-000000000301",
+            "lead_status": "new",
+            "score": 85,
+            "score_reason": [
+              "Ngân sách 40tr khớp giá sản phẩm 38.5tr (+30)",
+              "Đã xác nhận kích thước phòng khách (+25)",
+              "Có kế hoạch ghé showroom cuối tuần (+30)"
+            ],
+            "created_at": "2026-12-30T06:10:00Z"
+          }
+        },
+        {
+          "description": "Rejected execution when customer has not granted PDPL consent",
+          "input": {
+            "idempotency_key": "run_01JXYZ_create_lead_2",
+            "phone": "0909123456",
+            "interest": "Bàn ăn 6 ghế Nordic Gỗ Sồi"
+          },
+          "output": {
+            "status": "rejected",
+            "error_code": "CONSENT_REQUIRED",
+            "message": "Customer has not granted personal data consent (customers.consent_at IS NULL). Prompt user to accept consent first."
+          }
+        }
+      ]
+    },
+    {
+      "name": "update_lead",
+      "kind": "write",
+      "description": "Update qualification fields, score, or status on the lead scoped exclusively to the current conversation resolved from run_token.",
+      "timeout_ms": 2000,
+      "max_calls_per_run": 5,
+      "idempotency_required": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "idempotency_key"
+        ],
+        "minProperties": 2,
+        "properties": {
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "interest": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 500
+          },
+          "budget": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Updated budget in integer VND."
+          },
+          "timeline": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "consulting",
+              "showroom_visit"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "score_reason": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "lead_id",
+          "lead_status",
+          "score",
+          "score_reason",
+          "updated_at"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "updated",
+              "idempotent_replay"
+            ]
+          },
+          "lead_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lead_status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "consulting",
+              "showroom_visit",
+              "won",
+              "lost",
+              "closed"
+            ]
+          },
+          "interest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "budget": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "timeline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "score_reason": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "examples": [
+        {
+          "description": "Upgrade current conversation lead to showroom_visit after customer adds dining table interest",
+          "input": {
+            "idempotency_key": "run_01JXYZ_update_lead_1",
+            "interest": "Sofa góc chữ L Oslo Da Bò Ý 2m8 + Bàn ăn 6 ghế Nordic Gỗ Sồi",
+            "budget": 60000000,
+            "status": "showroom_visit",
+            "score": 92,
+            "score_reason": [
+              "Nhu cầu combo phòng khách + phòng ăn 60tr (+35)",
+              "Đã xác nhận kích thước không gian (+25)",
+              "Chốt lịch xem trực tiếp showroom Thủ Đức (+32)"
+            ],
+            "note": "Khách muốn xem mẫu da Cognac và mặt gỗ sồi tự nhiên sáng Thứ 7."
+          },
+          "output": {
+            "status": "updated",
+            "lead_id": "9a1d6f80-1122-4a9b-8f11-000000000701",
+            "lead_status": "showroom_visit",
+            "interest": "Sofa góc chữ L Oslo Da Bò Ý 2m8 + Bàn ăn 6 ghế Nordic Gỗ Sồi",
+            "budget": 60000000,
+            "timeline": "Cuối tuần này xem showroom Thủ Đức",
+            "score": 92,
+            "score_reason": [
+              "Nhu cầu combo phòng khách + phòng ăn 60tr (+35)",
+              "Đã xác nhận kích thước không gian (+25)",
+              "Chốt lịch xem trực tiếp showroom Thủ Đức (+32)"
+            ],
+            "updated_at": "2026-12-30T06:14:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "name": "request_handoff",
+      "kind": "write",
+      "description": "Transition current conversation to waiting_human and record a handoff_events entry for Live Inbox sales agents.",
+      "timeout_ms": 2000,
+      "max_calls_per_run": 5,
+      "idempotency_required": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "idempotency_key",
+          "reason",
+          "summary"
+        ],
+        "properties": {
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "customer_requested_human",
+              "complex_customization",
+              "bulk_b2b_order",
+              "complaint_or_warranty",
+              "discount_negotiation",
+              "low_confidence",
+              "verification_fallback"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000,
+            "description": "Concise handover brief for the human sales agent."
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "high"
+            ],
+            "default": "normal"
+          }
+        }
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "conversation_status",
+          "handoff_event_id",
+          "estimated_wait_sec"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "idempotent_replay"
+            ]
+          },
+          "conversation_status": {
+            "type": "string",
+            "const": "waiting_human"
+          },
+          "handoff_event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estimated_wait_sec": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "description": "Escalate custom sofa sizing and B2B apartment project discount request to human sales",
+          "input": {
+            "idempotency_key": "run_01JXYZ_handoff_1",
+            "reason": "complex_customization",
+            "summary": "Khách cần đặt đóng riêng Sofa Oslo chiều dài 3400mm đổi góc chữ L sang trái và báo giá combo 3 căn hộ.",
+            "priority": "high"
+          },
+          "output": {
+            "status": "queued",
+            "conversation_status": "waiting_human",
+            "handoff_event_id": "aa1d6f80-1122-4a9b-8f11-000000000801",
+            "estimated_wait_sec": 120
+          }
+        }
+      ]
+    }
+  ]
+}
