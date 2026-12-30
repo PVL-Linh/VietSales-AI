@@ -14,7 +14,7 @@ def _default_contracts_dir() -> str:
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=(".env.VietSalesAI", ".env"), extra="ignore")
 
     app_env: str = "development"
     port: int = 8001

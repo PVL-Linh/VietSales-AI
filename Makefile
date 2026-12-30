@@ -1,31 +1,33 @@
--include .env
+ENV_FILE := $(if $(wildcard .env.VietSalesAI),.env.VietSalesAI,.env)
+-include $(ENV_FILE)
 export
 
 COMPOSE_FILE := deploy/docker-compose.yml
+COMPOSE_ENV_FLAG := $(if $(wildcard $(ENV_FILE)),--env-file $(ENV_FILE),)
 GO_DIR := services/go-orchestrator
 GO_IMAGE := golang:1.23-alpine
 PY_DIR := services/python-ai
 PY_IMAGE := python:3.12-slim
-MIGRATION_DATABASE_URL ?= postgresql://neondb_owner:vietsales_owner_dev_pass@localhost:5432/neondb?sslmode=disable
-DATABASE_URL ?= postgresql://vietsales_app:vietsales_app_dev_pass@localhost:5432/neondb?sslmode=disable
-VALKEY_URL ?= redis://localhost:6379/0
+MIGRATION_DATABASE_URL ?= postgresql://neondb_owner:vietsales_owner_dev_pass@localhost:25432/neondb?sslmode=disable
+DATABASE_URL ?= postgresql://vietsales_app:vietsales_app_dev_pass@localhost:25432/neondb?sslmode=disable
+VALKEY_URL ?= redis://localhost:26379/0
 VIETSALES_APP_PASSWORD ?= vietsales_app_dev_pass
 
 .PHONY: up up-full down build-images migrate-up migrate-down seed test-go test-python eval-ai eval-ai-en
 
 up:
 	chmod +x deploy/scripts/init_local_db.sh
-	docker compose -f $(COMPOSE_FILE) up -d
+	docker compose $(COMPOSE_ENV_FLAG) -f $(COMPOSE_FILE) up -d
 
 up-full:
 	chmod +x deploy/scripts/init_local_db.sh
-	docker compose -f $(COMPOSE_FILE) --profile app up -d --build
+	docker compose $(COMPOSE_ENV_FLAG) -f $(COMPOSE_FILE) --profile app up -d --build
 
 down:
-	docker compose -f $(COMPOSE_FILE) --profile app down
+	docker compose $(COMPOSE_ENV_FLAG) -f $(COMPOSE_FILE) --profile app down
 
 build-images:
-	docker compose -f $(COMPOSE_FILE) --profile app build go-orchestrator python-ai
+	docker compose $(COMPOSE_ENV_FLAG) -f $(COMPOSE_FILE) --profile app build go-orchestrator python-ai
 
 migrate-up:
 	psql "$(MIGRATION_DATABASE_URL)" -v ON_ERROR_STOP=1 -f deploy/migrations/000001_schema_and_indexes.up.sql
