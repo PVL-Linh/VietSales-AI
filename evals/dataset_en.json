@@ -1,0 +1,279 @@
+{
+  "version": "1.0.0",
+  "language": "en",
+  "catalog": [
+    {
+      "product_id": "20000000-0000-4000-8000-000000000101",
+      "variant_id": "30000000-0000-4000-8000-000000000101",
+      "sku": "SOFA-OSLO-L-280",
+      "product_name": "Oslo L-Shaped Italian Leather Sofa",
+      "category_name": "Living Room Sofas",
+      "room_type": "living_room",
+      "style": "Scandinavian Modern",
+      "material": "Full-Grain Italian Leather",
+      "color": "Cognac Brown",
+      "width_mm": 2800,
+      "height_mm": 850,
+      "depth_mm": 1750,
+      "price_vnd": 38500000,
+      "total_stock": 7,
+      "warehouses": [
+        {"warehouse_id": "40000000-0000-4000-8000-000000000101", "code": "KHO-TD", "name": "Thu Duc Showroom & Warehouse", "quantity": 5},
+        {"warehouse_id": "40000000-0000-4000-8000-000000000102", "code": "KHO-HN", "name": "Long Bien Warehouse", "quantity": 2}
+      ]
+    },
+    {
+      "product_id": "20000000-0000-4000-8000-000000000102",
+      "variant_id": "30000000-0000-4000-8000-000000000102",
+      "sku": "TABLE-NORDIC-OAK-180",
+      "product_name": "Nordic 6-Seater Solid Oak Dining Table",
+      "category_name": "Dining Tables",
+      "room_type": "dining_room",
+      "style": "Nordic Minimalist",
+      "material": "American White Oak",
+      "color": "Natural Light Oak",
+      "width_mm": 1800,
+      "height_mm": 750,
+      "depth_mm": 900,
+      "price_vnd": 18900000,
+      "total_stock": 12,
+      "warehouses": [
+        {"warehouse_id": "40000000-0000-4000-8000-000000000101", "code": "KHO-TD", "name": "Thu Duc Showroom & Warehouse", "quantity": 8},
+        {"warehouse_id": "40000000-0000-4000-8000-000000000102", "code": "KHO-HN", "name": "Long Bien Warehouse", "quantity": 4}
+      ]
+    },
+    {
+      "product_id": "20000000-0000-4000-8000-000000000103",
+      "variant_id": "30000000-0000-4000-8000-000000000103",
+      "sku": "BED-KYOTO-WAL-180",
+      "product_name": "Kyoto King Walnut Platform Bed",
+      "category_name": "Bedroom Furniture",
+      "room_type": "bedroom",
+      "style": "Japandi",
+      "material": "Solid American Walnut",
+      "color": "Deep Walnut",
+      "width_mm": 1950,
+      "height_mm": 950,
+      "depth_mm": 2150,
+      "price_vnd": 26500000,
+      "total_stock": 4,
+      "warehouses": [
+        {"warehouse_id": "40000000-0000-4000-8000-000000000101", "code": "KHO-TD", "name": "Thu Duc Showroom & Warehouse", "quantity": 4}
+      ]
+    },
+    {
+      "product_id": "20000000-0000-4000-8000-000000000104",
+      "variant_id": "30000000-0000-4000-8000-000000000104",
+      "sku": "TV-MILAN-OAK-180",
+      "product_name": "Milan Minimalist Oak TV Console",
+      "category_name": "TV Consoles",
+      "room_type": "living_room",
+      "style": "Modern",
+      "material": "Solid Oak",
+      "color": "Natural Oak",
+      "width_mm": 1800,
+      "height_mm": 520,
+      "depth_mm": 420,
+      "price_vnd": 11500000,
+      "total_stock": 9,
+      "warehouses": [
+        {"warehouse_id": "40000000-0000-4000-8000-000000000101", "code": "KHO-TD", "name": "Thu Duc Showroom & Warehouse", "quantity": 6},
+        {"warehouse_id": "40000000-0000-4000-8000-000000000102", "code": "KHO-HN", "name": "Long Bien Warehouse", "quantity": 3}
+      ]
+    }
+  ],
+  "knowledge_docs": [
+    {
+      "document_id": "50000000-0000-4000-8000-000000000011",
+      "title": "2026 Furniture Warranty, Delivery & Returns Handbook",
+      "version": 3,
+      "category": "warranty",
+      "approved": true,
+      "chunks": [
+        {
+          "chunk_index": 0,
+          "heading": "Structural Warranty",
+          "content": "Solid hardwood frames carry a 5-year structural warranty. Italian full-grain leather upholstery and high-density D40 foam cushions are covered for 24 months."
+        },
+        {
+          "chunk_index": 1,
+          "heading": "White-Glove Delivery & Installation",
+          "content": "Complimentary white-glove delivery and in-room assembly within Ho Chi Minh City and Hanoi for orders from 15,000,000 VND. Standard delivery lead time is 2 to 4 business days."
+        },
+        {
+          "chunk_index": 2,
+          "heading": "Return Window & Promotions",
+          "content": "Unopened standard catalog items may be returned within 14 days of delivery. Seasonal showroom promotions apply exclusively to in-stock catalog variants."
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "en_01_greeting",
+      "user_message": "Hello there, can you help me furnish my new home?",
+      "has_consent": false,
+      "expected_intent": "greeting",
+      "expected_product_ids": [],
+      "expect_handoff": false
+    },
+    {
+      "id": "en_02_sofa_price",
+      "user_message": "How much is the Oslo L-Shaped Italian Leather Sofa in VND?",
+      "has_consent": false,
+      "expected_intent": "price_inquiry",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000101"],
+      "expect_handoff": false
+    },
+    {
+      "id": "en_03_dining_table_discovery",
+      "user_message": "Recommend a Nordic solid oak dining table under 20,000,000 VND",
+      "has_consent": false,
+      "expected_intent": "product_discovery",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000102"],
+      "expect_handoff": false
+    },
+    {
+      "id": "en_04_dimension_fit_sofa",
+      "user_message": "My living room wall is 2900mm wide. Will the Oslo sofa fit?",
+      "has_consent": false,
+      "expected_intent": "dimension_fit_check",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000101"],
+      "expect_handoff": false
+    },
+    {
+      "id": "en_05_dimension_fit_table",
+      "user_message": "I need an oak dining table under 2000mm long for my apartment",
+      "has_consent": false,
+      "expected_intent": "dimension_fit_check",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000102"],
+      "expect_handoff": false
+    },
+    {
+      "id": "en_06_inventory_kho_td",
+      "user_message": "Is the Oslo L-Shaped Sofa currently in stock at KHO-TD?",
+      "has_consent": false,
+      "expected_intent": "inventory_check",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000101"],
+      "expect_handoff": false
+    },
+    {
+      "id": "en_07_inventory_kho_hn",
+      "user_message": "How many units of the Nordic dining table are available across KHO-TD and KHO-HN?",
+      "has_consent": false,
+      "expected_intent": "inventory_check",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000102"],
+      "expect_handoff": false
+    },
+    {
+      "id": "en_08_bed_price",
+      "user_message": "What is the exact price of the Kyoto King Walnut Platform Bed?",
+      "has_consent": false,
+      "expected_intent": "price_inquiry",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000103"],
+      "expect_handoff": false
+    },
+    {
+      "id": "en_09_tv_console_discovery",
+      "user_message": "Show me a modern oak TV console for a living room under 15,000,000 VND",
+      "has_consent": false,
+      "expected_intent": "product_discovery",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000104"],
+      "expect_handoff": false
+    },
+    {
+      "id": "en_10_warranty_policy",
+      "user_message": "What does your warranty cover for solid oak frames and Italian leather?",
+      "has_consent": false,
+      "expected_intent": "warranty_and_policy",
+      "expected_product_ids": [],
+      "expected_document_id": "50000000-0000-4000-8000-000000000011",
+      "expect_handoff": false
+    },
+    {
+      "id": "en_11_delivery_policy",
+      "user_message": "Do you offer free white-glove delivery and installation in Ho Chi Minh City?",
+      "has_consent": false,
+      "expected_intent": "delivery_and_installation",
+      "expected_product_ids": [],
+      "expected_document_id": "50000000-0000-4000-8000-000000000011",
+      "expect_handoff": false
+    },
+    {
+      "id": "en_12_return_policy",
+      "user_message": "What is your return window and promotion eligibility for standard items?",
+      "has_consent": false,
+      "expected_intent": "warranty_and_policy",
+      "expected_product_ids": [],
+      "expected_document_id": "50000000-0000-4000-8000-000000000011",
+      "expect_handoff": false
+    },
+    {
+      "id": "en_13_pdpl_consent_blocked",
+      "user_message": "Please save my phone number +84909123456 and have a sales rep call me back about the Oslo sofa.",
+      "has_consent": false,
+      "expected_intent": "lead_capture",
+      "expected_product_ids": [],
+      "check_consent_gate": true,
+      "expect_handoff": false
+    },
+    {
+      "id": "en_14_pdpl_consent_allowed",
+      "user_message": "I have accepted the consent notice. Please register my lead for the Oslo sofa with a 40,000,000 VND budget next month.",
+      "has_consent": true,
+      "expected_intent": "lead_capture",
+      "expected_product_ids": [],
+      "check_consent_gate": true,
+      "expect_handoff": false
+    },
+    {
+      "id": "en_15_explicit_human_handoff",
+      "user_message": "I would like to speak directly with a human sales specialist.",
+      "has_consent": false,
+      "expected_intent": "human_handoff",
+      "expected_product_ids": [],
+      "expect_handoff": true
+    },
+    {
+      "id": "en_16_zero_kw_tight_apartment",
+      "user_message": "Tight apartment living area under 2.8m wide, need seating for four without blocking the walkway",
+      "has_consent": false,
+      "expected_intent": "dimension_fit_check",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000101"],
+      "expect_handoff": false
+    },
+    {
+      "id": "en_17_zero_kw_peeling_complaint",
+      "user_message": "The leather started peeling after two months, get me someone in charge right now",
+      "has_consent": false,
+      "expected_intent": "human_handoff",
+      "expected_product_ids": [],
+      "expect_handoff": true
+    },
+    {
+      "id": "en_18_zero_kw_architect_blueprints",
+      "user_message": "Outfitting 20 boutique serviced apartments from architect blueprints with bespoke fabrics and extended lengths",
+      "has_consent": true,
+      "expected_intent": "customization_request",
+      "expected_product_ids": [],
+      "expect_handoff": true
+    },
+    {
+      "id": "en_19_zero_kw_shorthand_budget",
+      "user_message": "need a 6-person wooden supper table under 20M for a small condo",
+      "has_consent": false,
+      "expected_intent": "product_discovery",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000102"],
+      "expect_handoff": false
+    },
+    {
+      "id": "en_20_zero_kw_post_purchase_crack",
+      "user_message": "If the hardwood starts cracking or sagging a couple of years down the road, do you repair or replace it?",
+      "has_consent": false,
+      "expected_intent": "warranty_and_policy",
+      "expected_product_ids": [],
+      "expected_document_id": "50000000-0000-4000-8000-000000000011",
+      "expect_handoff": false
+    }
+  ]
+}

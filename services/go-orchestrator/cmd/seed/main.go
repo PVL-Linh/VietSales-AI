@@ -34,6 +34,10 @@ var (
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	if strings.EqualFold(strings.TrimSpace(os.Getenv("APP_ENV")), "production") {
+		logger.Error("seed_refused_in_production", "app_env", "production")
+		os.Exit(1)
+	}
 	dsn := strings.TrimSpace(os.Getenv("MIGRATION_DATABASE_URL"))
 	if dsn == "" {
 		dsn = strings.TrimSpace(os.Getenv("DATABASE_URL"))

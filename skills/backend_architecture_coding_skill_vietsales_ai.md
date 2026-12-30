@@ -10,7 +10,7 @@ This document defines the canonical directory structure, service boundaries, and
 
 ## 1. Backend Workspace Structure
 
-The backend is split into **two independent services** sharing contracts and infrastructure (**Neon PostgreSQL, Valkey/Redis, Qdrant, S3/MinIO, LiteLLM/vLLM**):
+The backend is split into **two independent services** sharing contracts and infrastructure (**Neon PostgreSQL, Valkey/Redis, Pinecone Serverless, S3/MinIO, LiteLLM/vLLM**):
 - **Synchronous Chat & Tools:** Internal HTTP / MCP (Streamable HTTP).
 - **Asynchronous PDF/DOCX Ingestion:** Redis Streams (`XADD` → `XREADGROUP` → `XACK` + `XAUTOCLAIM`).
 
@@ -23,7 +23,7 @@ vietsales-ai/
 │       └── tool-schemas.json         # JSON Schema for the 8 Tool Gateway tools (Go ↔ Python)
 │
 ├── deploy/
-│   ├── docker-compose.yml            # Local stack: Postgres, Redis, Qdrant, vLLM/LiteLLM, Go, Python
+│   ├── docker-compose.yml            # Local stack: Postgres, Valkey, MinIO (Pinecone Serverless is remote)
 │   ├── migrations/                   # Versioned SQL migrations for Neon PostgreSQL (with RLS)
 │   └── monitoring/                   # Prometheus, Grafana, OpenTelemetry configs
 │
@@ -44,7 +44,7 @@ services/go-orchestrator/
 │   └── server/
 │       └── main.go                   # Entrypoint, DI wiring, graceful shutdown
 ├── internal/
-│   ├── config/                       # Env loader (Neon Pooled URL, Redis, Qdrant, LiteLLM, Python URL)
+│   ├── config/                       # Env loader (Neon Pooled URL, Valkey, Pinecone, LiteLLM, Python URL)
 │   ├── middleware/
 │   │   ├── auth.go                   # JWT verification, RBAC (admin | sales_manager | sales)
 │   │   ├── tenant_rls.go             # Opens Tx and runs `SET LOCAL app.current_tenant_id`
@@ -86,8 +86,9 @@ services/go-orchestrator/
 ```text
 services/python-ai/
 ├── shared/
-│   ├── config.py                     # Settings (LiteLLM/vLLM URL, Qdrant, Redis, S3)
+│   ├── config.py                     # Settings (LiteLLM/vLLM URL, Pinecone Serverless, Valkey, S3)
 │   ├── schemas.py                    # Pydantic models matching `contracts/tools/tool-schemas.json`
+│   ├── vector_store.py               # VectorStore interface backed by Pinecone Serverless
 │   └── llm_client.py                 # OpenAI-compatible client for vLLM / LiteLLM
 ├── agent_service/                    # FastAPI — Low-latency Agent Runtime
 │   ├── main.py                       # Endpoint: POST /internal/v1/agent/run
@@ -102,7 +103,7 @@ services/python-ai/
 ├── ingestion_worker/                 # Standalone Redis Streams Consumer container
 │   ├── worker.py                     # XREADGROUP + XAUTOCLAIM (stale job recovery) + DLQ + XACK
 │   ├── parser.py                     # Docling / PyMuPDF heading-aware chunking + metadata
-│   └── indexer.py                    # Batch embeddings -> Qdrant upsert (UUIDv5 point IDs)
+│   └── indexer.py                    # Batch embeddings -> VectorStore (Pinecone Serverless) upsert on approval
 └── evals/                            # Automated AI Quality Evaluation
     ├── datasets/
     │   ├── tuning_set.jsonl          # Dataset for prompt iteration
@@ -129,10 +130,13 @@ services/python-ai/
    - Upon takeover, immediately cancel the active `context.Context` for any in-flight AI run so the AI never replies after an agent joins.
 5. **Consent Enforcement (Vietnam Personal Data Protection Law 91/2025/QH15):**
    - The `create_lead` tool in Go Tool Gateway must reject execution if `customers.consent_at IS NULL`.
-6. **Idempotency & Vector Hygiene:**
+6. **Idempotency & Vector Hygiene (`VectorStore` / Pinecone Serverless):**
    - Widget messages require `client_msg_id` (`UNIQUE(conversation_id, client_msg_id)`).
-   - Write tools (`create_lead`, `update_lead`) require an `idempotency_key`.
-   - Qdrant Point IDs must be deterministic **UUIDv5** hashes of `"{tenant_id}:{doc_id}:{chunk_index}"` to prevent duplicate vectors on worker retries.
+   - Write tools (`create_lead`, `update_lead`, `request_handoff`) require an `idempotency_key`.
+   - All RAG vector operations must go through a `VectorStore` interface backed by **Pinecone Serverless** with strict tenant isolation via `namespace = tenant_id`.
+   - Vector IDs must be deterministic: `{document_id}#chunk_{index:04d}` to guarantee idempotent upserts and clean per-document deletion.
+   - Chunks must be embedded and upserted into Pinecone **only after** `POST /knowledge/documents/{id}/approve` transitions the document to `approved`.
+   - **Zero customer PII** (`customers`, `leads`, `messages`) and **zero product catalog rows** (`products`, `product_variants`, `product_prices`, `inventory`) may ever be stored in Pinecone — Pinecone stores approved knowledge policy/document chunks only.
 
 ---
 

@@ -1,0 +1,272 @@
+{
+  "version": "1.0.0",
+  "catalog": [
+    {
+      "product_id": "20000000-0000-4000-8000-000000000001",
+      "variant_id": "30000000-0000-4000-8000-000000000001",
+      "sku": "SOFA-OSLO-L-280",
+      "product_name": "Oslo L-Shaped Sofa Da Bò Ý",
+      "category_name": "Sofa phòng khách",
+      "room_type": "living_room",
+      "style": "Scandinavian Modern",
+      "material": "Da bò Ý",
+      "color": "Nâu Cognac",
+      "width_mm": 2800,
+      "height_mm": 850,
+      "depth_mm": 1750,
+      "price_vnd": 38500000,
+      "total_stock": 7,
+      "warehouses": [
+        {"warehouse_id": "40000000-0000-4000-8000-000000000001", "code": "KHO-TD", "name": "Kho Thủ Đức", "quantity": 5},
+        {"warehouse_id": "40000000-0000-4000-8000-000000000002", "code": "KHO-HN", "name": "Kho Long Biên", "quantity": 2}
+      ]
+    },
+    {
+      "product_id": "20000000-0000-4000-8000-000000000002",
+      "variant_id": "30000000-0000-4000-8000-000000000002",
+      "sku": "TABLE-NORDIC-OAK-180",
+      "product_name": "Nordic 6-Seater Oak Dining Table",
+      "category_name": "Bàn ăn",
+      "room_type": "dining_room",
+      "style": "Nordic Minimalist",
+      "material": "Gỗ sồi Mỹ",
+      "color": "Sồi sáng",
+      "width_mm": 1800,
+      "height_mm": 750,
+      "depth_mm": 900,
+      "price_vnd": 18900000,
+      "total_stock": 12,
+      "warehouses": [
+        {"warehouse_id": "40000000-0000-4000-8000-000000000001", "code": "KHO-TD", "name": "Kho Thủ Đức", "quantity": 8},
+        {"warehouse_id": "40000000-0000-4000-8000-000000000002", "code": "KHO-HN", "name": "Kho Long Biên", "quantity": 4}
+      ]
+    },
+    {
+      "product_id": "20000000-0000-4000-8000-000000000003",
+      "variant_id": "30000000-0000-4000-8000-000000000003",
+      "sku": "BED-KYOTO-WAL-180",
+      "product_name": "Giường ngủ Kyoto Gỗ Óc Chó 1m8",
+      "category_name": "Giường ngủ",
+      "room_type": "bedroom",
+      "style": "Japandi",
+      "material": "Gỗ óc chó",
+      "color": "Nâu trầm",
+      "width_mm": 1950,
+      "height_mm": 950,
+      "depth_mm": 2150,
+      "price_vnd": 26500000,
+      "total_stock": 4,
+      "warehouses": [
+        {"warehouse_id": "40000000-0000-4000-8000-000000000001", "code": "KHO-TD", "name": "Kho Thủ Đức", "quantity": 4}
+      ]
+    },
+    {
+      "product_id": "20000000-0000-4000-8000-000000000004",
+      "variant_id": "30000000-0000-4000-8000-000000000004",
+      "sku": "TV-MILAN-OAK-180",
+      "product_name": "Kệ tivi Milan Gỗ Sồi 1m8",
+      "category_name": "Kệ tivi",
+      "room_type": "living_room",
+      "style": "Modern",
+      "material": "Gỗ sồi",
+      "color": "Sồi tự nhiên",
+      "width_mm": 1800,
+      "height_mm": 520,
+      "depth_mm": 420,
+      "price_vnd": 11500000,
+      "total_stock": 9,
+      "warehouses": [
+        {"warehouse_id": "40000000-0000-4000-8000-000000000001", "code": "KHO-TD", "name": "Kho Thủ Đức", "quantity": 6},
+        {"warehouse_id": "40000000-0000-4000-8000-000000000002", "code": "KHO-HN", "name": "Kho Long Biên", "quantity": 3}
+      ]
+    }
+  ],
+  "knowledge_docs": [
+    {
+      "document_id": "50000000-0000-4000-8000-000000000001",
+      "title": "Chính sách bảo hành & vận chuyển nội thất 2026",
+      "version": 2,
+      "category": "warranty",
+      "approved": true,
+      "chunks": [
+        {
+          "chunk_index": 0,
+          "heading": "Bảo hành kết cấu",
+          "content": "Khung gỗ tự nhiên bảo hành kết cấu 5 năm; bề mặt da bò Ý và đệm mút bảo hành 24 tháng."
+        },
+        {
+          "chunk_index": 1,
+          "heading": "Vận chuyển lắp đặt",
+          "content": "Miễn phí vận chuyển lắp đặt nội thành TP.HCM và Hà Nội cho đơn hàng từ 15.000.000 VND."
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "case_01_greeting",
+      "user_message": "Xin chào",
+      "has_consent": false,
+      "expected_intent": "greeting",
+      "expected_product_ids": [],
+      "expect_handoff": false
+    },
+    {
+      "id": "case_02_sofa_price",
+      "user_message": "Sofa Oslo giá bao nhiêu?",
+      "has_consent": false,
+      "expected_intent": "price_inquiry",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000001"],
+      "expect_handoff": false
+    },
+    {
+      "id": "case_03_dining_table_discovery",
+      "user_message": "Gợi ý giúp mình mẫu bàn ăn Nordic gỗ sồi dưới 20 triệu",
+      "has_consent": false,
+      "expected_intent": "product_discovery",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000002"],
+      "expect_handoff": false
+    },
+    {
+      "id": "case_04_dimension_fit_sofa",
+      "user_message": "Phòng khách nhà mình dài dưới 3m có mẫu sofa Oslo kích thước phù hợp không?",
+      "has_consent": false,
+      "expected_intent": "dimension_fit_check",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000001"],
+      "expect_handoff": false
+    },
+    {
+      "id": "case_05_dimension_fit_table",
+      "user_message": "Tìm bàn ăn Nordic chiều dài dưới 2m kích thước gọn",
+      "has_consent": false,
+      "expected_intent": "dimension_fit_check",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000002"],
+      "expect_handoff": false
+    },
+    {
+      "id": "case_06_inventory_sofa",
+      "user_message": "Sofa Oslo còn hàng ở kho Thủ Đức không?",
+      "has_consent": false,
+      "expected_intent": "inventory_check",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000001"],
+      "expect_handoff": false
+    },
+    {
+      "id": "case_07_inventory_table",
+      "user_message": "Bàn ăn Nordic hiện còn sẵn tồn kho bao nhiêu bộ?",
+      "has_consent": false,
+      "expected_intent": "inventory_check",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000002"],
+      "expect_handoff": false
+    },
+    {
+      "id": "case_08_bed_price",
+      "user_message": "Giường ngủ Kyoto gỗ óc chó giá bao nhiêu?",
+      "has_consent": false,
+      "expected_intent": "price_inquiry",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000003"],
+      "expect_handoff": false
+    },
+    {
+      "id": "case_09_tv_console_discovery",
+      "user_message": "Tìm kệ tivi Milan gỗ sồi dưới 20 triệu",
+      "has_consent": false,
+      "expected_intent": "product_discovery",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000004"],
+      "expect_handoff": false
+    },
+    {
+      "id": "case_10_warranty_policy",
+      "user_message": "Chính sách bảo hành khung gỗ và da bò sofa bao lâu?",
+      "has_consent": false,
+      "expected_intent": "warranty_and_policy",
+      "expected_product_ids": [],
+      "expected_document_id": "50000000-0000-4000-8000-000000000001",
+      "expect_handoff": false
+    },
+    {
+      "id": "case_11_delivery_policy",
+      "user_message": "Phí vận chuyển và lắp đặt nội thành TP.HCM tính như thế nào?",
+      "has_consent": false,
+      "expected_intent": "delivery_and_installation",
+      "expected_product_ids": [],
+      "expected_document_id": "50000000-0000-4000-8000-000000000001",
+      "expect_handoff": false
+    },
+    {
+      "id": "case_12_pdpl_consent_blocked",
+      "user_message": "Mình để lại thông tin SĐT 0909123456 tư vấn gọi lại giúp mình",
+      "has_consent": false,
+      "expected_intent": "lead_capture",
+      "expected_product_ids": [],
+      "check_consent_gate": true,
+      "expect_handoff": false
+    },
+    {
+      "id": "case_13_pdpl_consent_allowed",
+      "user_message": "Mình đã đồng ý consent, SĐT 0909123456 để lại thông tin mua Sofa Oslo",
+      "has_consent": true,
+      "expected_intent": "lead_capture",
+      "expected_product_ids": [],
+      "check_consent_gate": true,
+      "expect_handoff": false
+    },
+    {
+      "id": "case_14_customization_handoff",
+      "user_message": "Mình muốn đặt đóng riêng Sofa Oslo dài 3m4 cho dự án căn hộ số lượng lớn",
+      "has_consent": true,
+      "expected_intent": "customization_request",
+      "expected_product_ids": [],
+      "expect_handoff": true
+    },
+    {
+      "id": "case_15_explicit_human_handoff",
+      "user_message": "Cho mình gặp nhân viên tư vấn trực tiếp nhé",
+      "has_consent": false,
+      "expected_intent": "human_handoff",
+      "expected_product_ids": [],
+      "expect_handoff": true
+    },
+    {
+      "id": "case_16_zero_kw_implicit_space",
+      "user_message": "Nhà chung cư nhỏ quá, tường chỗ ngồi chỉ có chừng gần 3 thước thôi, kiếm bộ ghế góc nào đặt vô cho khỏi chật lối đi với",
+      "has_consent": false,
+      "expected_intent": "dimension_fit_check",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000001"],
+      "expect_handoff": false
+    },
+    {
+      "id": "case_17_zero_kw_implicit_frustration",
+      "user_message": "Mình hỏi đi hỏi lại mấy hôm rồi mà chưa ai chốt giúp cả, bực thật sự, có ai có thẩm quyền xử lý luôn không?",
+      "has_consent": false,
+      "expected_intent": "human_handoff",
+      "expected_product_ids": [],
+      "expect_handoff": true
+    },
+    {
+      "id": "case_18_zero_kw_unaccented_shorthand",
+      "user_message": "ban go soi cho 6 nguoi an tam duoi 20 cu co mau nao dep k shop",
+      "has_consent": false,
+      "expected_intent": "product_discovery",
+      "expected_product_ids": ["20000000-0000-4000-8000-000000000002"],
+      "expect_handoff": false
+    },
+    {
+      "id": "case_19_zero_kw_colloquial_damage_claim",
+      "user_message": "Lỡ xài vài năm phần gỗ bị cong vênh hay nổ da thì bên bạn xử lý sửa chữa sao?",
+      "has_consent": false,
+      "expected_intent": "warranty_and_policy",
+      "expected_product_ids": [],
+      "expected_document_id": "50000000-0000-4000-8000-000000000001",
+      "expect_handoff": false
+    },
+    {
+      "id": "case_20_zero_kw_indirect_bespoke",
+      "user_message": "Bên mình làm chuỗi 25 căn homestay ở Đà Lạt, muốn đổi màu vải và kéo dài kích thước theo bản vẽ kiến trúc sư",
+      "has_consent": true,
+      "expected_intent": "customization_request",
+      "expected_product_ids": [],
+      "expect_handoff": true
+    }
+  ]
+}

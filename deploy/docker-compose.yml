@@ -37,22 +37,6 @@ services:
       retries: 10
     restart: unless-stopped
 
-  qdrant:
-    image: qdrant/qdrant:latest
-    container_name: vietsales-qdrant
-    ports:
-      - "${QDRANT_HTTP_PORT:-6333}:6333"
-      - "${QDRANT_GRPC_PORT:-6334}:6334"
-    volumes:
-      - qdrant_data:/qdrant/storage
-    healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
-    restart: unless-stopped
-
   minio:
     image: cgr.dev/chainguard/minio:latest
     container_name: vietsales-minio
@@ -84,8 +68,97 @@ services:
     command: ["mb", "--ignore-existing", "local/${S3_BUCKET:-vietsales-documents}"]
     restart: "no"
 
+  python-ai:
+    profiles: ["app"]
+    build:
+      context: ..
+      dockerfile: services/python-ai/Dockerfile
+    image: vietsales-python-ai:local
+    container_name: vietsales-python-ai
+    depends_on:
+      valkey:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      PORT: 8001
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-dev_internal_service_secret_32_bytes}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://localhost:4000/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5-72b-instruct}
+      VECTOR_STORE_PROVIDER: ${VECTOR_STORE_PROVIDER:-memory}
+      PINECONE_API_KEY: ${PINECONE_API_KEY:-}
+      PINECONE_INDEX_NAME: ${PINECONE_INDEX_NAME:-vietsales-knowledge}
+      PINECONE_INDEX_HOST: ${PINECONE_INDEX_HOST:-}
+      PINECONE_EMBEDDING_MODEL: ${PINECONE_EMBEDDING_MODEL:-multilingual-e5-large}
+      PINECONE_EMBEDDING_DIM: ${PINECONE_EMBEDDING_DIM:-1024}
+      VALKEY_URL: redis://valkey:6379/0
+      VALKEY_KB_STREAM_START_ID: ${VALKEY_KB_STREAM_START_ID:-0}
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:-vietsales-documents}
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-vietsales_minio}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-vietsales_minio_dev_pass}
+      S3_USE_SSL: "false"
+      GO_ORCHESTRATOR_BASE_URL: http://go-orchestrator:8080
+      ENABLE_EMBEDDED_WORKER: "true"
+    ports:
+      - "${PYTHON_AI_PORT:-8001}:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  go-orchestrator:
+    profiles: ["app"]
+    build:
+      context: ../services/go-orchestrator
+      dockerfile: Dockerfile
+    image: vietsales-go-orchestrator:local
+    container_name: vietsales-go-orchestrator
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      python-ai:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      PORT: 8080
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: ${CONTAINER_DATABASE_URL:-postgresql://vietsales_app:vietsales_app_dev_pass@postgres:5432/neondb?sslmode=disable}
+      VALKEY_URL: redis://valkey:6379/0
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: ${S3_REGION:-ap-southeast-1}
+      S3_BUCKET: ${S3_BUCKET:-vietsales-documents}
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-vietsales_minio}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-vietsales_minio_dev_pass}
+      S3_USE_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:-dev_jwt_secret_key_for_local_compose_32bytes}
+      JWT_ACCESS_TTL_SEC: ${JWT_ACCESS_TTL_SEC:-900}
+      JWT_REFRESH_TTL_SEC: ${JWT_REFRESH_TTL_SEC:-604800}
+      DASHBOARD_ALLOWED_ORIGINS: ${DASHBOARD_ALLOWED_ORIGINS:-http://localhost:3000}
+      PYTHON_AI_URL: http://python-ai:8001
+      TOOL_GATEWAY_BASE_URL: http://go-orchestrator:8080
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-dev_internal_service_secret_32_bytes}
+    ports:
+      - "${PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/v1/health | grep -q '\"ok\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   valkey_data:
-  qdrant_data:
   minio_data:

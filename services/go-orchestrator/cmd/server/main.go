@@ -16,6 +16,11 @@ import (
 	"github.com/vietsales-ai/go-orchestrator/internal/auth"
 	"github.com/vietsales-ai/go-orchestrator/internal/config"
 	"github.com/vietsales-ai/go-orchestrator/internal/db"
+	"github.com/vietsales-ai/go-orchestrator/internal/orchestrator"
+	"github.com/vietsales-ai/go-orchestrator/internal/pkg/storage"
+	"github.com/vietsales-ai/go-orchestrator/internal/realtime"
+	"github.com/vietsales-ai/go-orchestrator/internal/repository"
+	"github.com/vietsales-ai/go-orchestrator/internal/worker"
 )
 
 func main() {
@@ -51,13 +56,47 @@ func main() {
 		os.Exit(1)
 	}
 
-	tokenManager := auth.NewTokenManager(cfg.JWTSecret, cfg.JWTAccessTTL, cfg.JWTRefreshTTL)
-	router := api.NewRouter(api.RouterDeps{
-		Pool:         pool,
-		Valkey:       valkey,
-		TokenManager: tokenManager,
-		Logger:       logger,
+	objectStore, err := storage.NewMinIOStore(storage.MinIOConfig{
+		Endpoint:  cfg.S3Endpoint,
+		Region:    cfg.S3Region,
+		Bucket:    cfg.S3Bucket,
+		AccessKey: cfg.S3AccessKey,
+		SecretKey: cfg.S3SecretKey,
+		UseSSL:    cfg.S3UseSSL,
 	})
+	if err != nil {
+		logger.Error("minio_init_failed", "error", err.Error())
+		os.Exit(1)
+	}
+
+	tokenManager := auth.NewTokenManager(cfg.JWTSecret, cfg.JWTAccessTTL, cfg.JWTRefreshTTL)
+	hub := realtime.NewHub(valkey)
+	toolRepo := repository.NewToolGatewayRepository(pool)
+	convRepo := repository.NewConversationRepository(pool)
+	agentClient := orchestrator.NewHTTPAgentClient(cfg.PythonAIURL, cfg.ToolGatewayBaseURL, cfg.InternalServiceSecret)
+	agentOrch := orchestrator.NewAgentOrchestrator(toolRepo, convRepo, tokenManager, valkey, hub, agentClient)
+	knowledgeSearcher := repository.NewHTTPKnowledgeSearcher(cfg.PythonAIURL, cfg.InternalServiceSecret)
+
+	router := api.NewRouter(api.RouterDeps{
+		Pool:                    pool,
+		Valkey:                  valkey,
+		TokenManager:            tokenManager,
+		Logger:                  logger,
+		Hub:                     hub,
+		Orchestrator:            agentOrch,
+		ObjectStore:             objectStore,
+		KnowledgeSearcher:       knowledgeSearcher,
+		InternalServiceSecret:   cfg.InternalServiceSecret,
+		DashboardAllowedOrigins: cfg.DashboardAllowedOrigins,
+	})
+
+	workerCtx, workerCancel := context.WithCancel(context.Background())
+	defer workerCancel()
+
+	outboxWorker := worker.NewOutboxWorker(pool, valkey, logger)
+	handoffSweeper := worker.NewHandoffTimeoutSweeper(pool, hub, logger)
+	go outboxWorker.Start(workerCtx, 2*time.Second)
+	go handoffSweeper.Start(workerCtx, 15*time.Second)
 
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,
@@ -87,6 +126,7 @@ func main() {
 		os.Exit(1)
 	}
 
+	workerCancel()
 	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
 	defer shutdownCancel()
 	if err := server.Shutdown(shutdownCtx); err != nil {

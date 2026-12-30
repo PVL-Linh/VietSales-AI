@@ -156,6 +156,27 @@ func (s *Service) Logout(ctx context.Context, refreshToken string, expectedUserI
 	if err := s.valkey.Del(ctx, refreshRedisKey(claims.ID)).Err(); err != nil {
 		return fmt.Errorf("revoke refresh session: %w", err)
 	}
+	_ = s.valkey.SRem(ctx, userRefreshSetKey(expectedUserID), claims.ID).Err()
+	return nil
+}
+
+func (s *Service) RevokeAllUserSessions(ctx context.Context, userID uuid.UUID) error {
+	if s.valkey == nil {
+		return nil
+	}
+	setKey := userRefreshSetKey(userID)
+	jtis, err := s.valkey.SMembers(ctx, setKey).Result()
+	if err != nil && !errors.Is(err, redis.Nil) {
+		return fmt.Errorf("list user refresh sessions: %w", err)
+	}
+	keys := make([]string, 0, len(jtis)+1)
+	for _, jti := range jtis {
+		keys = append(keys, refreshRedisKey(jti))
+	}
+	keys = append(keys, setKey)
+	if err := s.valkey.Del(ctx, keys...).Err(); err != nil {
+		return fmt.Errorf("delete user refresh sessions: %w", err)
+	}
 	return nil
 }
 
@@ -280,6 +301,8 @@ func (s *Service) issueTokenBundle(ctx context.Context, rows []loginMembershipRo
 	if err := s.valkey.Set(ctx, refreshRedisKey(jti), sessPayload, s.tokens.RefreshTTL()).Err(); err != nil {
 		return nil, fmt.Errorf("store refresh session: %w", err)
 	}
+	_ = s.valkey.SAdd(ctx, userRefreshSetKey(first.UserID), jti).Err()
+	_ = s.valkey.Expire(ctx, userRefreshSetKey(first.UserID), s.tokens.RefreshTTL()).Err()
 
 	return &AuthTokenResponse{
 		AccessToken:  accessToken,
@@ -299,4 +322,8 @@ func (s *Service) issueTokenBundle(ctx context.Context, rows []loginMembershipRo
 
 func refreshRedisKey(jti string) string {
 	return "vietsales:refresh:" + jti
+}
+
+func userRefreshSetKey(userID uuid.UUID) string {
+	return "vietsales:user_refresh:" + userID.String()
 }
