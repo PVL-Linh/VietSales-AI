@@ -20,4 +20,4 @@ RUN pip install --no-cache-dir --no-warn-script-location . \
 USER vietsales
 
 EXPOSE 8001
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PYTHON_AI_PORT:-8001}"]
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-${PYTHON_AI_PORT:-8001}}"]

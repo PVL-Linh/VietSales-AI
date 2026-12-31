@@ -1,0 +1,98 @@
+services:
+  - type: web
+    name: vietsales-go-orchestrator
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: services/go-orchestrator/Dockerfile
+    dockerContext: services/go-orchestrator
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: DATABASE_URL
+        sync: false
+      - key: VALKEY_URL
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_BUCKET
+        value: vietsales-documents
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_USE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_TTL_SEC
+        value: "900"
+      - key: JWT_REFRESH_TTL_SEC
+        value: "604800"
+      - key: DASHBOARD_ALLOWED_ORIGINS
+        sync: false
+      - key: INTERNAL_SERVICE_SECRET
+        sync: false
+      - key: PYTHON_AI_URL
+        sync: false
+      - key: TOOL_GATEWAY_BASE_URL
+        sync: false
+
+  - type: web
+    name: vietsales-python-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: services/python-ai/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: INTERNAL_SERVICE_SECRET
+        sync: false
+      - key: LLM_PROVIDER
+        value: openai_compatible
+      - key: LLM_BASE_URL
+        value: https://litellm.devzone.click/v1
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: LIA-27B
+      - key: VECTOR_STORE_PROVIDER
+        value: pinecone
+      - key: PINECONE_API_KEY
+        sync: false
+      - key: PINECONE_INDEX_NAME
+        value: vietsales-knowledge
+      - key: PINECONE_INDEX_HOST
+        sync: false
+      - key: PINECONE_EMBEDDING_MODEL
+        value: multilingual-e5-large
+      - key: PINECONE_EMBEDDING_DIM
+        value: "1024"
+      - key: VALKEY_URL
+        sync: false
+      - key: VALKEY_KB_STREAM_START_ID
+        value: "0"
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_BUCKET
+        value: vietsales-documents
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_USE_SSL
+        value: "true"
+      - key: GO_ORCHESTRATOR_BASE_URL
+        sync: false
+      - key: ENABLE_EMBEDDED_WORKER
+        value: "true"
